@@ -35,6 +35,11 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
+      - name: Add exact alarm permissions to manifest
+        run: |
+          sed -i '/<manifest /a\    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />' android/app/src/main/AndroidManifest.xml
+          cat android/app/src/main/AndroidManifest.xml
+
       - name: Grant execute permission for gradlew
         run: chmod +x android/gradlew
 
