@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Preferences } from '@capacitor/preferences';
 import { getTodayQuote } from './quotes.js';
 import { getSkyStyle } from './sky.js';
-import { ensureChannel, scheduleDailyNotification, cancelDailyNotification } from './notifications.js';
+import { ensureChannel, scheduleDailyNotification, cancelDailyNotification, sendTestNotification } from './notifications.js';
 
 const STORAGE_KEY = 'sabahna-settings';
 
@@ -72,6 +72,19 @@ export default function App() {
     applySchedule(hour, minute, !enabled);
   }
 
+  async function testNow() {
+    setLoading(true);
+    setStatus('');
+    try {
+      await sendTestNotification();
+      setStatus('استنى 5 ثواني... لو مفيش حاجة وصلت، المشكلة في إعدادات الموبايل مش في الأبليكيشن');
+    } catch (err) {
+      setStatus('محتاجين إذن الإشعارات عشان نجرب. افتح إعدادات الأبليكيشن وفعّله.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <div className="app" style={{ background: sky.background }}>
       <div className="sky-canvas">
@@ -110,6 +123,10 @@ export default function App() {
           </div>
 
           {status && <div className="status-text">{status}</div>}
+
+          <button className="btn" style={{ marginTop: 14, background: 'transparent', border: '1px solid rgba(36,27,46,0.2)', color: 'var(--ink)', boxShadow: 'none' }} onClick={testNow} disabled={loading}>
+            جرب الإشعار دلوقتي (بعد 5 ثواني)
+          </button>
         </div>
 
         <div className="footnote">هيوصلك إشعار واحد كل يوم في المعاد ده، تقدر تغيره وقت ما تحب</div>
