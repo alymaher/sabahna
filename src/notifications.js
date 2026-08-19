@@ -39,6 +39,26 @@ export async function scheduleDailyNotification(hour, minute) {
   });
 }
 
+// إشعار فوري بعد 5 ثواني، عشان نتأكد إن الجهاز بيقدر يستقبل إشعارات أصلا
+export async function sendTestNotification() {
+  const granted = await requestPermission();
+  if (!granted) {
+    throw new Error('مفيش صلاحية إشعارات');
+  }
+  await LocalNotifications.schedule({
+    notifications: [
+      {
+        id: 9999,
+        title: 'تجربة 🔔',
+        body: 'لو وصلك ده، يبقى الإشعارات شغالة تمام على جهازك',
+        schedule: { at: new Date(Date.now() + 5000) },
+        smallIcon: 'ic_stat_sun',
+        channelId: 'daily-motivation',
+      },
+    ],
+  });
+}
+
 export async function cancelDailyNotification() {
   try {
     await LocalNotifications.cancel({ notifications: [{ id: NOTIF_ID }] });
